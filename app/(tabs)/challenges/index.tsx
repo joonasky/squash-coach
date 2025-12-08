@@ -1,18 +1,23 @@
-import { StyleSheet, Image, TouchableHighlight } from 'react-native';
+import { StyleSheet, Image } from 'react-native';
 import { PropsWithChildren } from 'react';
 import { Link } from 'expo-router';
 
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { NeonButton } from '@/components/ui/NeonButton';
+import { NeonCard } from '@/components/ui/NeonCard';
+import { Colors } from '@/constants/Colors';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function ChallengesScreen() {
+  const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
   return (
     <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
+      headerBackgroundColor={{ light: Colors.light.secondary, dark: Colors.dark.secondary }}
       headerImage={
         <Image
-          source={require('@/assets/images/squash-equipment.jpg')}
+          source={require('@/assets/images/icon.png')}
         />
       }>
       <ThemedView style={styles.titleContainer}>
@@ -28,20 +33,15 @@ export default function ChallengesScreen() {
 }
 
 export function ChallengeLink({ children, title }: PropsWithChildren & { title: string }) {
-
   return (
-    <ThemedView>
-      <Link href={{
-          pathname: '/(tabs)/challenges/[id]',
-          params: { id: title }
-        }} asChild>
-      <TouchableHighlight>
-        <ThemedView style={styles.button}>
-        <ThemedText style={styles.buttonText}>{title}</ThemedText>
-        </ThemedView>
-      </TouchableHighlight>
-    </Link>
-    </ThemedView>
+    <NeonCard glow="primary">
+      <Link
+        href={{ pathname: '/(tabs)/challenges/[id]', params: { id: title } }}
+        asChild
+      >
+        <NeonButton title={title} variant="secondary" />
+      </Link>
+    </NeonCard>
   );
 }
 
@@ -60,15 +60,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 8,
   },
-  button: {
-    marginBottom: 30,
-    width: 260,
-    alignItems: 'center',
-    backgroundColor: '#2196F3',
-  },
-  buttonText: {
-    textAlign: 'center',
-    padding: 20,
-    color: 'white',
+  card: {
+    marginBottom: 12,
   },
 });
