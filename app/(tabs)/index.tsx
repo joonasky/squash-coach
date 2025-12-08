@@ -46,7 +46,7 @@ export default function HomeScreen() {
       headerBackgroundColor={{ light: Colors.light.secondary, dark: Colors.dark.secondary }}
       headerImage={
         <Image
-          source={require('@/assets/images/splash-icon.png')}
+          source={require('@/assets/images/icon.png')}
         />
       }>
       <ThemedView style={styles.titleContainer}>

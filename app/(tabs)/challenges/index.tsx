@@ -9,6 +9,7 @@ import { NeonButton } from '@/components/ui/NeonButton';
 import { NeonCard } from '@/components/ui/NeonCard';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { challengeCategories, ChallengeCategory } from '@/utils/scoreStorage';
 
 export default function ChallengesScreen() {
   const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
@@ -21,25 +22,41 @@ export default function ChallengesScreen() {
         />
       }>
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Challenges</ThemedText>
+        <ThemedText type="title">Challenge Categories</ThemedText>
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
-        <ChallengeLink title={"Volley"}/>
-        <ChallengeLink title={"Drive"}/>
-        <ChallengeLink title={"Cross"}/>
+        {challengeCategories.map((category) => (
+          <CategoryCard key={category.id} category={category} />
+        ))}
       </ThemedView>
     </ParallaxScrollView>
   );
 }
 
-export function ChallengeLink({ children, title }: PropsWithChildren & { title: string }) {
+export function CategoryCard({ category }: { category: typeof challengeCategories[0] }) {
   return (
-    <NeonCard glow="primary">
+    <NeonCard glow="primary" style={styles.categoryCard}>
+      <ThemedText type="subtitle" style={styles.categoryTitle}>
+        {category.name}
+      </ThemedText>
+      <ThemedText style={styles.categoryDescription}>
+        {category.description}
+      </ThemedText>
+      <ThemedText style={styles.challengeCount}>
+        {category.challenges.length} challenges available
+      </ThemedText>
       <Link
-        href={{ pathname: '/(tabs)/challenges/[id]', params: { id: title } }}
+        href={{ 
+          pathname: '/challenges/category/[id]' as any,
+          params: { id: category.id }
+        }}
         asChild
       >
-        <NeonButton title={title} variant="secondary" />
+        <NeonButton 
+          title={`Explore ${category.name}`} 
+          variant="secondary" 
+          style={styles.exploreButton}
+        />
       </Link>
     </NeonCard>
   );
@@ -57,10 +74,26 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stepContainer: {
-    gap: 8,
+    gap: 12,
     marginBottom: 8,
   },
-  card: {
+  categoryCard: {
+    marginBottom: 8,
+  },
+  categoryTitle: {
+    marginBottom: 8,
+  },
+  categoryDescription: {
+    marginBottom: 8,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  challengeCount: {
+    fontSize: 12,
+    fontStyle: 'italic',
     marginBottom: 12,
+  },
+  exploreButton: {
+    alignSelf: 'flex-start',
   },
 });
