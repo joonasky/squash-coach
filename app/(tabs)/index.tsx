@@ -1,8 +1,11 @@
 import { Image, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { NeonButton } from '@/components/ui/NeonButton';
 import { NeonCard } from '@/components/ui/NeonCard';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
+import { ScoreStorage } from '@/utils/scoreStorage';
 
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
@@ -10,6 +13,34 @@ import { ThemedView } from '@/components/ThemedView';
 
 export default function HomeScreen() {
   const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
+  const [level, setLevel] = useState(1);
+  const [progress, setProgress] = useState(0);
+  const [averageScore, setAverageScore] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    loadUserStats();
+  }, []);
+
+  const loadUserStats = async () => {
+    try {
+      const avgScore = await ScoreStorage.getAverageScore();
+      const levelData = ScoreStorage.getLevel(avgScore);
+      
+      setAverageScore(avgScore);
+      setLevel(levelData.level);
+      setProgress(levelData.progress);
+    } catch (error) {
+      console.error('Failed to load user stats:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleStartDrill = () => {
+    router.push('/(tabs)/challenges');
+  };
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: Colors.light.secondary, dark: Colors.dark.secondary }}
@@ -22,9 +53,22 @@ export default function HomeScreen() {
         <ThemedText type="title">Home</ThemedText>
       </ThemedView>
       <NeonCard glow="secondary" style={styles.card}>
-        <ThemedText type="subtitle">You are on level 1</ThemedText>
-        <ThemedText>4.5 / 5</ThemedText>
-        <NeonButton title="Start Drill" variant="primary" style={styles.button} />
+        <ThemedText type="subtitle">
+          {isLoading ? 'Loading...' : `You are on level ${level}`}
+        </ThemedText>
+        <ThemedText>
+          {isLoading 
+            ? 'Calculating progress...' 
+            : `Progress: ${Math.round(progress * 100)}% (Avg Score: ${averageScore.toFixed(1)})`
+          }
+        </ThemedText>
+        <NeonButton 
+          title="Start Drill" 
+          variant="primary" 
+          style={styles.button}
+          onPress={handleStartDrill}
+          disabled={isLoading}
+        />
       </NeonCard>
     </ParallaxScrollView>
   );
