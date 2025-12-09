@@ -34,7 +34,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="challenges"
+        name="categories"
         options={{
           title: 'Challenges',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="figure.squash.circle.fill" color={color} />,

@@ -38,37 +38,38 @@ export default function HomeScreen() {
   };
 
   const handleStartDrill = () => {
-    router.push('/(tabs)/challenges');
+    router.push('/(tabs)/categories');
   };
 
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: Colors.light.secondary, dark: Colors.dark.secondary }}
       headerImage={
-        <Image
-          source={require('@/assets/images/icon.png')}
-        />
+      <Image
+        source={require('@/assets/images/icon.png')}
+        style={{ width: '100%', height: '100%', resizeMode: 'cover' }}
+      />
       }>
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Home</ThemedText>
+      <ThemedText type="title">Home</ThemedText>
       </ThemedView>
       <NeonCard glow="secondary" style={styles.card}>
-        <ThemedText type="subtitle">
-          {isLoading ? 'Loading...' : `You are on level ${level}`}
-        </ThemedText>
-        <ThemedText>
-          {isLoading 
-            ? 'Calculating progress...' 
-            : `Progress: ${Math.round(progress * 100)}% (Avg Score: ${averageScore.toFixed(1)})`
-          }
-        </ThemedText>
-        <NeonButton 
-          title="Start Drill" 
-          variant="primary" 
-          style={styles.button}
-          onPress={handleStartDrill}
-          disabled={isLoading}
-        />
+      <ThemedText type="subtitle">
+        {isLoading ? 'Loading...' : `You are on level ${level}`}
+      </ThemedText>
+      <ThemedText>
+        {isLoading 
+        ? 'Calculating progress...' 
+        : `Progress: ${Math.round(progress * 100)}% (Avg Score: ${averageScore.toFixed(1)})`
+        }
+      </ThemedText>
+      <NeonButton 
+        title="Start Drill" 
+        variant="primary" 
+        style={styles.button}
+        onPress={handleStartDrill}
+        disabled={isLoading}
+      />
       </NeonCard>
     </ParallaxScrollView>
   );

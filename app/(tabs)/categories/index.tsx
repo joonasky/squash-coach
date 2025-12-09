@@ -1,5 +1,4 @@
 import { StyleSheet, Image } from 'react-native';
-import { PropsWithChildren } from 'react';
 import { Link } from 'expo-router';
 
 import ParallaxScrollView from '@/components/ParallaxScrollView';
@@ -9,9 +8,9 @@ import { NeonButton } from '@/components/ui/NeonButton';
 import { NeonCard } from '@/components/ui/NeonCard';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { challengeCategories, ChallengeCategory } from '@/utils/scoreStorage';
+import { challengeCategories } from '@/utils/scoreStorage';
 
-export default function ChallengesScreen() {
+export default function CategoriesScreen() {
   const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
   return (
     <ParallaxScrollView
@@ -19,6 +18,7 @@ export default function ChallengesScreen() {
       headerImage={
         <Image
           source={require('@/assets/images/icon.png')}
+          style={{ width: '100%', height: '100%', resizeMode: 'cover' }}
         />
       }>
       <ThemedView style={styles.titleContainer}>
@@ -47,8 +47,8 @@ export function CategoryCard({ category }: { category: typeof challengeCategorie
       </ThemedText>
       <Link
         href={{ 
-          pathname: '/challenges/category/[id]' as any,
-          params: { id: category.id }
+          pathname: '/categories/[categoryId]/challenges' as any,
+          params: { categoryId: category.id }
         }}
         asChild
       >

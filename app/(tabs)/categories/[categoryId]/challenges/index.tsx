@@ -33,7 +33,7 @@ export default function CategoryDetailScreen() {
     if (categoryId) {
       const categoryData = ScoreStorage.getCategoryById(categoryId as ChallengeCategory);
       const categoryScores = await ScoreStorage.getCategoryScores(categoryId as ChallengeCategory);
-      
+      console.log('Loaded category data:', categoryId, categoryData, categoryScores);
       setCategory(categoryData);
       setScores(categoryScores);
     }
@@ -41,10 +41,10 @@ export default function CategoryDetailScreen() {
 
   const handleChallengePress = (challenge: ChallengeData) => {
     router.push({
-      pathname: '/challenges/practice/[id]' as any,
+      pathname: '/categories/[categoryId]/challenges/[id]' as any,
       params: { 
+        categoryId: categoryId,
         id: challenge.id,
-        categoryId: categoryId
       }
     });
   };
