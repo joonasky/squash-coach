@@ -15,9 +15,9 @@ import {
 } from '@/utils/scoreStorage';
 
 export default function PracticeScreen() {
-  const { id, categoryId } = useLocalSearchParams();
-  const challengeId = Array.isArray(id) ? id[0] : id;
-  const category = Array.isArray(categoryId) ? categoryId[0] : categoryId;
+  const { challengeId, categoryId } = useLocalSearchParams();
+  const challengeIdValue = Array.isArray(challengeId) ? challengeId[0] : challengeId;
+  const categoryValue = Array.isArray(categoryId) ? categoryId[0] : categoryId;
   
   const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
   const [score, setScore] = useState('');
@@ -25,11 +25,11 @@ export default function PracticeScreen() {
   const [challenge, setChallenge] = useState<ChallengeData | null>(null);
 
   useEffect(() => {
-    if (challengeId) {
-      const challengeData = ScoreStorage.getChallengeById(challengeId);
+    if (challengeIdValue) {
+      const challengeData = ScoreStorage.getChallengeById(challengeIdValue);
       setChallenge(challengeData);
     }
-  }, [challengeId]);
+  }, [challengeIdValue]);
 
   const handleSubmitScore = async () => {
     const numericScore = parseInt(score);
@@ -39,19 +39,26 @@ export default function PracticeScreen() {
       return;
     }
 
-    if (!challengeId || !category) {
+    if (!challengeIdValue || !categoryValue) {
       Alert.alert('Error', 'Missing challenge or category information');
       return;
     }
 
     setIsSubmitting(true);
     
+    console.log('Attempting to save score:', {
+      challengeIdValue,
+      categoryValue,
+      numericScore
+    });
+    
     try {
       await ScoreStorage.saveScore(
-        challengeId, 
-        category as ChallengeCategory, 
+        challengeIdValue, 
+        categoryValue as ChallengeCategory, 
         numericScore
       );
+      console.log('Score saved successfully!');
       Alert.alert(
         'Score Saved!', 
         `Your ${challenge?.name} score of ${numericScore}/100 has been recorded.`,
@@ -63,6 +70,7 @@ export default function PracticeScreen() {
         ]
       );
     } catch (error) {
+      console.error('Error saving score:', error);
       Alert.alert('Error', 'Failed to save score. Please try again.');
     } finally {
       setIsSubmitting(false);

@@ -1,6 +1,6 @@
 import { StyleSheet, ScrollView } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
+import { useEffect, useState, useCallback } from 'react';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -13,44 +13,51 @@ import {
   ChallengeCategory, 
   CategoryData, 
   ChallengeData,
-  ChallengeScore 
+  ChallengeScore,
+  
 } from '@/utils/scoreStorage';
 import { spacing } from '@/constants/Theme';
 
 export default function CategoryDetailScreen() {
-  const { id } = useLocalSearchParams();
+  const { categoryId } = useLocalSearchParams();
   const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
-  const categoryId = Array.isArray(id) ? id[0] : id;
+  const categoryIdValue = Array.isArray(categoryId) ? categoryId[0] : categoryId;
   
   const [category, setCategory] = useState<CategoryData | null>(null);
   const [scores, setScores] = useState<ChallengeScore[]>([]);
   
-  useEffect(() => {
-    loadCategoryData();
-  }, [categoryId]);
-
-  const loadCategoryData = async () => {
-    if (categoryId) {
-      const categoryData = ScoreStorage.getCategoryById(categoryId as ChallengeCategory);
-      const categoryScores = await ScoreStorage.getCategoryScores(categoryId as ChallengeCategory);
-      console.log('Loaded category data:', categoryId, categoryData, categoryScores);
+  const loadCategoryData = useCallback(async () => {
+    console.log('Loading category data for:', categoryIdValue);
+    if (categoryIdValue) {
+      const categoryData = ScoreStorage.getCategoryById(categoryIdValue as ChallengeCategory);
+      const categoryScores = await ScoreStorage.getCategoryScores(categoryIdValue as ChallengeCategory);
+      console.log('Loaded scores:', categoryScores);
       setCategory(categoryData);
       setScores(categoryScores);
+    } else {
+      console.log('No categoryIdValue provided');
     }
-  };
+  }, [categoryIdValue]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadCategoryData();
+    }, [loadCategoryData])
+  );
 
   const handleChallengePress = (challenge: ChallengeData) => {
     router.push({
-      pathname: '/categories/[categoryId]/challenges/[id]' as any,
+      pathname: '/(tabs)/categories/[categoryId]/challenges/[challengeId]' as any,
       params: { 
-        categoryId: categoryId,
-        id: challenge.id,
+        categoryId: categoryIdValue,
+        challengeId: challenge.id,
       }
     });
   };
 
   const getScoreForChallenge = (challengeId: string): number | null => {
     const score = scores.find(s => s.challengeId === challengeId);
+    console.log(`Getting score for ${challengeId}:`, score, 'from scores:', scores);
     return score ? score.score : null;
   };
 

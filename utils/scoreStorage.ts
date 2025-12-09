@@ -169,7 +169,7 @@ export const challengeCategories: CategoryData[] = [
 export const ScoreStorage = {
   async saveScore(challengeId: string, categoryId: ChallengeCategory, score: number): Promise<void> {
     try {
-      const existingScores = await this.getScores();
+      const existingScores = await ScoreStorage.getScores();
       const newScore: ChallengeScore = {
         challengeId,
         categoryId,
@@ -182,6 +182,7 @@ export const ScoreStorage = {
       const updatedScores = [...filteredScores, newScore];
       
       await AsyncStorage.setItem(SCORES_KEY, JSON.stringify(updatedScores));
+      console.log('Score saved successfully:', newScore);
     } catch (error) {
       console.error('Failed to save score:', error);
     }
@@ -198,13 +199,13 @@ export const ScoreStorage = {
   },
 
   async getScore(challengeId: string): Promise<number | null> {
-    const scores = await this.getScores();
+    const scores = await ScoreStorage.getScores();
     const challengeScore = scores.find(s => s.challengeId === challengeId);
     return challengeScore ? challengeScore.score : null;
   },
 
   async getCategoryScores(categoryId: ChallengeCategory): Promise<ChallengeScore[]> {
-    const scores = await this.getScores();
+    const scores = await ScoreStorage.getScores();
     return scores.filter(s => s.categoryId === categoryId);
   },
 
@@ -221,7 +222,7 @@ export const ScoreStorage = {
   },
 
   async getAverageScore(): Promise<number> {
-    const scores = await this.getScores();
+    const scores = await ScoreStorage.getScores();
     if (scores.length === 0) return 0;
     
     const total = scores.reduce((sum, score) => sum + score.score, 0);
