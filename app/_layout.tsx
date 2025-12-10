@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
+import '@/i18n'; // Initialize i18n
 
 import { useColorScheme } from '@/hooks/useColorScheme';
 

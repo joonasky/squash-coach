@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, TextInput, Alert, ScrollView } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { NeonCard } from '@/components/ui/NeonCard';
@@ -13,8 +14,10 @@ import {
   ChallengeCategory, 
   ChallengeData 
 } from '@/utils/scoreStorage';
+import { getLocalizedChallengeById } from '@/utils/localizedData';
 
 export default function PracticeScreen() {
+  const { i18n, t } = useTranslation();
   const { challengeId, categoryId } = useLocalSearchParams();
   const challengeIdValue = Array.isArray(challengeId) ? challengeId[0] : challengeId;
   const categoryValue = Array.isArray(categoryId) ? categoryId[0] : categoryId;
@@ -26,7 +29,7 @@ export default function PracticeScreen() {
 
   useEffect(() => {
     if (challengeIdValue) {
-      const challengeData = ScoreStorage.getChallengeById(challengeIdValue);
+      const challengeData = getLocalizedChallengeById(challengeIdValue);
       setChallenge(challengeData);
     }
   }, [challengeIdValue]);
@@ -35,22 +38,16 @@ export default function PracticeScreen() {
     const numericScore = parseInt(score);
     
     if (isNaN(numericScore) || numericScore < 0 || numericScore > 100) {
-      Alert.alert('Invalid Score', 'Please enter a score between 0 and 100');
+      Alert.alert(t('invalidScore'), t('scoreRangeError'));
       return;
     }
 
     if (!challengeIdValue || !categoryValue) {
-      Alert.alert('Error', 'Missing challenge or category information');
+      Alert.alert(t('error'), t('missingChallengeInfo'));
       return;
     }
 
     setIsSubmitting(true);
-    
-    console.log('Attempting to save score:', {
-      challengeIdValue,
-      categoryValue,
-      numericScore
-    });
     
     try {
       await ScoreStorage.saveScore(
@@ -58,20 +55,19 @@ export default function PracticeScreen() {
         categoryValue as ChallengeCategory, 
         numericScore
       );
-      console.log('Score saved successfully!');
       Alert.alert(
-        'Score Saved!', 
-        `Your ${challenge?.name} score of ${numericScore}/100 has been recorded.`,
+        t('scoreSaved'), 
+        t('scoreRecorded', { name: challenge?.name, score: numericScore }),
         [
           {
-            text: 'OK',
+            text: t('ok'),
             onPress: () => router.back()
           }
         ]
       );
     } catch (error) {
       console.error('Error saving score:', error);
-      Alert.alert('Error', 'Failed to save score. Please try again.');
+      Alert.alert(t('error'), t('saveScoreError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -80,7 +76,7 @@ export default function PracticeScreen() {
   if (!challenge) {
     return (
       <ThemedView style={[styles.container, { backgroundColor: Colors[mode].background }]}>
-        <ThemedText>Challenge not found</ThemedText>
+        <ThemedText>{t('challengeNotFound')}</ThemedText>
       </ThemedView>
     );
   }
@@ -98,7 +94,7 @@ export default function PracticeScreen() {
         
         <ThemedView style={styles.instructionsContainer}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Instructions:
+            {t('instructions')}
           </ThemedText>
           {challenge.instructions.map((instruction, index) => (
             <ThemedText key={index} style={styles.instruction}>
@@ -109,10 +105,10 @@ export default function PracticeScreen() {
 
         <NeonCard glow="secondary" style={styles.scoreCard}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Enter Your Score
+            {t('enterScore')}
           </ThemedText>
           <ThemedText style={styles.scoreHint}>
-            Enter a number between 0-100 based on successful attempts
+            {t('scoreHint')}
           </ThemedText>
           
           <TextInput
@@ -123,14 +119,14 @@ export default function PracticeScreen() {
             }]}
             value={score}
             onChangeText={setScore}
-            placeholder="Score (0-100)"
+            placeholder={t('scorePlaceholder')}
             placeholderTextColor={Colors[mode].mutedText}
             keyboardType="numeric"
             maxLength={3}
           />
           
           <NeonButton
-            title={isSubmitting ? "Saving..." : "Save Score"}
+            title={isSubmitting ? t('saving') : t('saveScore')}
             variant="accent"
             onPress={handleSubmitScore}
             disabled={isSubmitting || !score}

@@ -1,8 +1,10 @@
 import { Image, StyleSheet } from 'react-native';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { NeonButton } from '@/components/ui/NeonButton';
 import { NeonCard } from '@/components/ui/NeonCard';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { ScoreStorage } from '@/utils/scoreStorage';
@@ -12,6 +14,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
   const [level, setLevel] = useState(1);
   const [progress, setProgress] = useState(0);
@@ -51,20 +54,20 @@ export default function HomeScreen() {
       />
       }>
       <ThemedView style={styles.titleContainer}>
-      <ThemedText type="title">Home</ThemedText>
-      </ThemedView>
+        <ThemedText type="title">{t('home')}</ThemedText>
+      </ThemedView>      
       <NeonCard glow="secondary" style={styles.card}>
       <ThemedText type="subtitle">
-        {isLoading ? 'Loading...' : `You are on level ${level}`}
+        {isLoading ? t('loading') : t('level', { level })}
       </ThemedText>
       <ThemedText>
         {isLoading 
-        ? 'Calculating progress...' 
-        : `Progress: ${Math.round(progress * 100)}% (Avg Score: ${averageScore.toFixed(1)})`
+        ? t('calculatingProgress')
+        : t('progress', { progress: Math.round(progress * 100), avgScore: averageScore.toFixed(1) })
         }
       </ThemedText>
       <NeonButton 
-        title="Start Drill" 
+        title={t('startDrill')} 
         variant="primary" 
         style={styles.button}
         onPress={handleStartDrill}

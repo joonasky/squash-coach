@@ -1,6 +1,7 @@
 import { StyleSheet, ScrollView } from 'react-native';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
 import { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -14,11 +15,12 @@ import {
   CategoryData, 
   ChallengeData,
   ChallengeScore,
-  
 } from '@/utils/scoreStorage';
+import { getLocalizedCategoryById } from '@/utils/localizedData';
 import { spacing } from '@/constants/Theme';
 
 export default function CategoryDetailScreen() {
+  const { t } = useTranslation();
   const { categoryId } = useLocalSearchParams();
   const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
   const categoryIdValue = Array.isArray(categoryId) ? categoryId[0] : categoryId;
@@ -27,11 +29,9 @@ export default function CategoryDetailScreen() {
   const [scores, setScores] = useState<ChallengeScore[]>([]);
   
   const loadCategoryData = useCallback(async () => {
-    console.log('Loading category data for:', categoryIdValue);
     if (categoryIdValue) {
-      const categoryData = ScoreStorage.getCategoryById(categoryIdValue as ChallengeCategory);
+      const categoryData = getLocalizedCategoryById(categoryIdValue as ChallengeCategory);
       const categoryScores = await ScoreStorage.getCategoryScores(categoryIdValue as ChallengeCategory);
-      console.log('Loaded scores:', categoryScores);
       setCategory(categoryData);
       setScores(categoryScores);
     } else {
@@ -57,14 +57,13 @@ export default function CategoryDetailScreen() {
 
   const getScoreForChallenge = (challengeId: string): number | null => {
     const score = scores.find(s => s.challengeId === challengeId);
-    console.log(`Getting score for ${challengeId}:`, score, 'from scores:', scores);
     return score ? score.score : null;
   };
 
   if (!category) {
     return (
       <ThemedView style={[styles.container, { backgroundColor: Colors[mode].background }]}>
-        <ThemedText>Category not found</ThemedText>
+        <ThemedText>{t('categoryNotFound')}</ThemedText>
       </ThemedView>
     );
   }
@@ -95,12 +94,12 @@ export default function CategoryDetailScreen() {
               
               {score !== null && (
                 <ThemedText style={styles.scoreText}>
-                  Best Score: {score}/100
+                  {t('bestScore', { score })}
                 </ThemedText>
               )}
               
               <NeonButton
-                title={score !== null ? "Practice Again" : "Start Challenge"}
+                title={score !== null ? t('practiceAgain') : t('startChallenge')}
                 variant="primary"
                 onPress={() => handleChallengePress(challenge)}
                 style={styles.practiceButton}

@@ -1,5 +1,6 @@
 import { StyleSheet, Image } from 'react-native';
 import { Link } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
@@ -8,21 +9,22 @@ import { NeonButton } from '@/components/ui/NeonButton';
 import { NeonCard } from '@/components/ui/NeonCard';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { challengeCategories } from '@/utils/scoreStorage';
+import { getLocalizedChallengeCategories } from '@/utils/localizedData';
 
 export default function CategoriesScreen() {
+  const { t } = useTranslation();
   const mode = (useColorScheme() ?? 'light') as 'light' | 'dark';
+  const challengeCategories = getLocalizedChallengeCategories();
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: Colors.light.secondary, dark: Colors.dark.secondary }}
       headerImage={
         <Image
           source={require('@/assets/images/icon.png')}
-          style={{ width: '100%', height: '100%', resizeMode: 'cover' }}
         />
       }>
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Challenge Categories</ThemedText>
+        <ThemedText type="title">{t('challengeCategories')}</ThemedText>
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
         {challengeCategories.map((category) => (
@@ -33,7 +35,8 @@ export default function CategoriesScreen() {
   );
 }
 
-export function CategoryCard({ category }: { category: typeof challengeCategories[0] }) {
+export function CategoryCard({ category }: { category: ReturnType<typeof getLocalizedChallengeCategories>[0] }) {
+  const { t } = useTranslation();
   return (
     <NeonCard glow="primary" style={styles.categoryCard}>
       <ThemedText type="subtitle" style={styles.categoryTitle}>
@@ -43,17 +46,17 @@ export function CategoryCard({ category }: { category: typeof challengeCategorie
         {category.description}
       </ThemedText>
       <ThemedText style={styles.challengeCount}>
-        {category.challenges.length} challenges available
+        {t('challengesAvailable', { count: category.challenges.length })}
       </ThemedText>
       <Link
         href={{ 
-          pathname: '/categories/[categoryId]/challenges' as any,
+          pathname: '/(tabs)/categories/[categoryId]/challenges' as any,
           params: { categoryId: category.id }
         }}
         asChild
       >
         <NeonButton 
-          title={`Explore ${category.name}`} 
+          title={t('explore', { category: category.name })}
           variant="secondary" 
           style={styles.exploreButton}
         />
