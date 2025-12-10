@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { NeonButton } from '@/components/ui/NeonButton';
 import { NeonCard } from '@/components/ui/NeonCard';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { ScoreStorage } from '@/utils/scoreStorage';
@@ -12,6 +11,7 @@ import { ScoreStorage } from '@/utils/scoreStorage';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { BadgeDisplay } from '@/components/Badge';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -55,7 +55,8 @@ export default function HomeScreen() {
       }>
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">{t('home')}</ThemedText>
-      </ThemedView>      
+      </ThemedView>
+      
       <NeonCard glow="secondary" style={styles.card}>
       <ThemedText type="subtitle">
         {isLoading ? t('loading') : t('level', { level })}
@@ -74,6 +75,8 @@ export default function HomeScreen() {
         disabled={isLoading}
       />
       </NeonCard>
+
+      <BadgeDisplay />
     </ParallaxScrollView>
   );
 }

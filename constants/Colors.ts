@@ -17,6 +17,12 @@ const neon = {
   slate: '#1E293B',
 };
 
+const medal = {
+  gold: '#FFD700',
+  silver: '#C0C0C0',
+  bronze: '#CD7F32',
+};
+
 const tintColorLight = neon.electricBlue;
 const tintColorDark = neon.hotPink;
 
@@ -59,4 +65,5 @@ export const Colors = {
     border: '#262626',
     mutedText: '#9CA3AF',
   },
+  medals: medal
 };

@@ -20,6 +20,9 @@ const resources = {
       calculatingProgress: 'Calculating progress...',
       startDrill: 'Start Drill',
       
+      // Badges
+      badges: 'Badges Earned',
+      
       // Challenge categories
       challengeCategories: 'Challenge Categories',
       challengesAvailable: '{{count}} challenges available',
@@ -67,6 +70,9 @@ const resources = {
       loading: 'Ladataan...',
       calculatingProgress: 'Lasketaan edistymistä...',
       startDrill: 'Aloita Harjoitus',
+      
+      // Badges
+      badges: 'Ansaitut Merkit',
       
       // Challenge categories
       challengeCategories: 'Haastekategoriat',
